@@ -1,0 +1,38 @@
+name: Sync booked dates from Google Calendar
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-calendar
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install icalendar==6.1.0 recurring-ical-events==3.3.3
+      - name: Read calendar and update booked.json
+        env:
+          GCAL_ICS_URL: ${{ secrets.GCAL_ICS_URL }}
+        run: python scripts/sync_calendar.py
+      - name: Publish changes
+        run: |
+          if git diff --quiet -- booked.json; then
+            echo "Nothing to publish."
+            exit 0
+          fi
+          git config user.name "Soriano's Tagaytay"
+          git config user.email "sorianostagaytay@gmail.com"
+          git add booked.json
+          git commit -m "Update booked dates"
+          git push
