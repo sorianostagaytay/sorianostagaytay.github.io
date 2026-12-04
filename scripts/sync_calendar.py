@@ -53,7 +53,7 @@ def nights_for(ev):
         s = start.date()
         e = end.date() if end else s
         if e <= s:
-            return [s]
+            return []
         return [s + dt.timedelta(days=i) for i in range((e - s).days)]
     s = start
     e = end if end else s + dt.timedelta(days=1)
