@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "*/30 * * * *"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/sync-calendar.yml
+      - scripts/sync_calendar.py
 
 permissions:
   contents: write
